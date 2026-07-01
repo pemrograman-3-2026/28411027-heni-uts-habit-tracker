@@ -1,27 +1,69 @@
 import { prisma } from "../lib/prisma.js"
 
-export const createLog = async (req, res) => {
-    const { habitId, notes } = req.body
+export const createHabitLog = async (req, res) => {
+    const body = req.body
 
-    const newLog = await prisma.habitLog.create({
+    await prisma.habitLog.create({
         data: {
-            habitId: Number(habitId),
-            notes: notes,
+            notes: body.notes,
+            habitId: Number(body.habitId) 
         }
     })
 
     res.json({
-        message: 'Log Habit Berhasil Dicatat!',
-        data: newLog
+        message: 'Habit log created successfully!'
     })
 }
 
-export const getLogsByHabit = async (req, res) => {
-    const { habitId } = req.params
-
-    const logs = await prisma.habitLog.findMany({
-        where: { habitId: Number(habitId) }
+export const getAllHabitLog = async (req, res) => {
+    const data = await prisma.habitLog.findMany({
+        include: {
+            habit: true 
+        }
     })
 
-    res.json(logs)
+    res.json(data)
+}
+
+export const getHabitLogById = async (req, res) => {
+    const data = await prisma.habitLog.findUnique({
+        where: {
+            id: Number(req.params.id)
+        },
+        include: {
+            habit: true
+        }
+    })
+
+    res.json(data)
+} 
+
+export const updateHabitLog = async (req, res) => {
+    const body = req.body
+
+    await prisma.habitLog.update({
+        where: {
+            id: Number(req.params.id)
+        },
+        data: {
+            notes: body.notes,
+            habitId: Number(body.habitId)
+        }
+    })
+
+    res.json({
+        message: 'Habit log updated successfully'
+    })
+}
+
+export const deleteHabitLog = async (req, res) => {
+    await prisma.habitLog.delete({
+        where: {
+            id: Number(req.params.id)
+        }
+    })  
+
+    res.json({
+        message: 'Habit log berhasil dihapus'  
+    })
 }
